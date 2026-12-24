@@ -36,9 +36,21 @@ cp AppIcon.icns build/MouseInvert.app/Contents/Resources/AppIcon.icns
 swiftc -parse-as-library MouseInvert.swift -o build/MouseInvert.app/Contents/MacOS/MouseInvert
 ```
 
+## Installation
+
+To install the app system-wide, run:
+
+```bash
+./build.sh && ./install.sh
+```
+
+The script copies `build/MouseInvert.app` to `/Applications/MouseInvert.app`, refreshes the Launch Services registration and launches the installed copy. Re-run it after rebuilding to update the installed version.
+
 ## Getting Started
 
-After building, double-click `build/MouseInvert.app` to open it. If macOS asks for permission, allow the app under **System Settings → Privacy & Security → Accessibility**. After granting permission, click **Check Access** in the app menu or restart the app.
+Install the app as described above (or just double-click `build/MouseInvert.app` to try it from the build directory). If macOS asks for permission, allow the app under **System Settings → Privacy & Security → Accessibility**. After granting permission, click **Check Access** in the app menu or restart the app.
+
+> **Note:** Accessibility permission is tied to the app's location and signature. Grant it once for the installed copy in `/Applications`, and avoid moving the app afterwards.
 
 Click the mouse icon in the menu bar to open the settings:
 
