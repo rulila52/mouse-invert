@@ -1,6 +1,17 @@
 import SwiftUI
 import CoreGraphics
 
+// MARK: - Версия приложения
+enum AppInfo {
+    static var shortVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+    }
+    static var buildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+    }
+    static var display: String { "v\(shortVersion) (\(buildNumber))" }
+}
+
 // MARK: - Логика перехвата и сглаживания прокрутки
 class ScrollInterceptor: ObservableObject {
     @AppStorage("isInvertEnabled") var isInvertEnabled: Bool = true
@@ -198,6 +209,9 @@ struct MenuContentView: View {
             Divider()
             
             HStack {
+                Text("MouseInvert \(AppInfo.display)")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
                 Spacer()
                 Button("Выйти") {
                     NSApplication.shared.terminate(nil)
@@ -216,6 +230,17 @@ struct MenuContentView: View {
 @main
 struct MouseInvertApp: App {
     @StateObject private var interceptor = ScrollInterceptor()
+    
+    init() {
+        // Защита от двойного запуска: если копия приложения с тем же bundle ID
+        // уже работает — завершаем только что запущенный экземпляр
+        let pid = ProcessInfo.processInfo.processIdentifier
+        if let bundleID = Bundle.main.bundleIdentifier,
+           NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+               .contains(where: { $0.processIdentifier != pid }) {
+            exit(0)
+        }
+    }
     
     var body: some Scene {
         MenuBarExtra("MouseInvert", systemImage: "computermouse.fill") {
