@@ -3,6 +3,7 @@ set -e
 cd "$(dirname "$0")"
 
 APP=build/MouseInvert.app
+TARGET="$(uname -m)-apple-macosx13.0"
 
 # Build only; do not quit or launch the installed application.
 if pgrep -f '/build/MouseInvert\.app/Contents/MacOS/MouseInvert$' >/dev/null; then
@@ -22,7 +23,7 @@ export CLANG_MODULE_CACHE_PATH="$PWD/build/.modulecache"
 SDKS=(/Library/Developer/CommandLineTools/SDKs/MacOSX*.sdk)
 for sdk in "${SDKS[@]}" $(xcrun --show-sdk-path 2>/dev/null); do
   [ -d "$sdk" ] || continue
-  if swiftc -sdk "$sdk" -parse-as-library MouseInvert.swift \
+  if swiftc -sdk "$sdk" -target "$TARGET" -parse-as-library MouseInvert.swift \
       -o "$APP/Contents/MacOS/MouseInvert" 2>/dev/null; then
     echo "✅ Сборка завершена ($sdk)"
     echo "Run ./install.sh to install and launch it."
@@ -31,6 +32,6 @@ for sdk in "${SDKS[@]}" $(xcrun --show-sdk-path 2>/dev/null); do
 done
 
 # Последний заход — без явного SDK, чтобы показать настоящую ошибку
-swiftc -parse-as-library MouseInvert.swift -o "$APP/Contents/MacOS/MouseInvert"
+swiftc -target "$TARGET" -parse-as-library MouseInvert.swift -o "$APP/Contents/MacOS/MouseInvert"
 echo "✅ Сборка завершена"
 echo "Run ./install.sh to install and launch it."
