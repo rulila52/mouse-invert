@@ -44,7 +44,9 @@ To install the app system-wide, run:
 ./build.sh && ./install.sh
 ```
 
-The script copies `build/MouseInvert.app` to `/Applications/MouseInvert.app`, refreshes the Launch Services registration and launches the installed copy. Re-run it after rebuilding to update the installed version.
+The script copies `build/MouseInvert.app` to `/Applications/MouseInvert.app`, refreshes the Launch Services registration, resets stale Accessibility grants (see note in [Getting Started](#getting-started)) and launches the installed copy. Re-run it after rebuilding to update the installed version.
+
+Users installing from a [GitHub release](https://github.com/rulila52/mouse-invert/releases) can use the bundled user-facing `install.sh` instead of dragging the app to Applications manually — it copies the app, resets stale Accessibility grants and relaunches it.
 
 ## Getting Started
 
@@ -58,7 +60,15 @@ Click the mouse icon in the menu bar to open the settings:
 - **Smooth Scrolling** — smooths mouse wheel scrolling.
 - **Quit** — closes the app.
 
-> **Note:** after overwriting the binary, macOS may revoke the Accessibility permission for security reasons. If scrolling stops working, remove MouseInvert from **System Settings → Privacy & Security → Accessibility** and add it again.
+> **Note:** after updating the app, macOS may revoke the Accessibility permission because the binary signature changes (the toggle stays on but has no effect). To fix it, reset the stale grant and grant access again:
+>
+> ```bash
+> tccutil reset Accessibility com.local.MouseInvert
+> ```
+>
+> Then relaunch the app and toggle the switch in **System Settings → Privacy & Security → Accessibility**.
+>
+> If you installed the app via `install.sh`, this reset happens automatically after every update.
 
 ## Limitations
 
