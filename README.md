@@ -19,13 +19,13 @@ MouseInvert runs in the menu bar without opening a separate window.
 
 ## Building from Source
 
-The whole app is a single Swift file plus an `Info.plist` and an icon. To build and launch the app bundle:
+The whole app is a single Swift file plus an `Info.plist` and an icon. To build the app bundle without launching it:
 
 ```bash
 ./build.sh
 ```
 
-The script quits any running instance, assembles `build/MouseInvert.app` from the sources in the repository root (`MouseInvert.swift`, `Info.plist`, `AppIcon.icns`) and opens it. The `build/` directory is a disposable artifact and is not tracked by git.
+The script assembles `build/MouseInvert.app` from the sources in the repository root (`MouseInvert.swift`, `Info.plist`, `AppIcon.icns`) without launching it. The `build/` directory is a disposable artifact and is not tracked by git.
 
 To build manually without the script:
 
@@ -47,6 +47,18 @@ To install the app system-wide, run:
 The script copies `build/MouseInvert.app` to `/Applications/MouseInvert.app`, refreshes the Launch Services registration, resets stale Accessibility grants (see note in [Getting Started](#getting-started)) and launches the installed copy. Re-run it after rebuilding to update the installed version.
 
 Users installing from a [GitHub release](https://github.com/rulila52/mouse-invert/releases) can use the bundled user-facing `install.sh` instead of dragging the app to Applications manually — it copies the app, resets stale Accessibility grants and relaunches it.
+
+The release installer validates the installed bundle and stages a complete replacement, so updates do not nest or merge app bundles. Future release ZIPs produced by `./release.sh` contain the app, `install.sh` and `uninstall.sh` at the archive root. Extract the ZIP and run `bash install.sh` (no source checkout or compiler needed).
+
+## Uninstall
+
+From the repository or extracted release:
+
+```bash
+./uninstall.sh
+```
+
+The script verifies the installed bundle identifier, stops MouseInvert and waits for it to exit, resets only its Accessibility grant, unregisters it from Launch Services and removes `/Applications/MouseInvert.app`. It aborts rather than force-killing a stuck process. Preferences, source files and build artifacts are preserved. No administrator privileges are requested; if the directory is not writable, remove the verified app manually via Finder.
 
 ## Getting Started
 

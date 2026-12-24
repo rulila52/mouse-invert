@@ -4,8 +4,11 @@ cd "$(dirname "$0")"
 
 APP=build/MouseInvert.app
 
-# Закрываем запущенное приложение, иначе бинарник не перезапишется
-killall MouseInvert 2>/dev/null || true
+# Build only; do not quit or launch the installed application.
+if pgrep -f '/build/MouseInvert\.app/Contents/MacOS/MouseInvert$' >/dev/null; then
+  echo "Quit the build copy of MouseInvert before replacing it." >&2
+  exit 1
+fi
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
@@ -22,7 +25,7 @@ for sdk in "${SDKS[@]}" $(xcrun --show-sdk-path 2>/dev/null); do
   if swiftc -sdk "$sdk" -parse-as-library MouseInvert.swift \
       -o "$APP/Contents/MacOS/MouseInvert" 2>/dev/null; then
     echo "✅ Сборка завершена ($sdk)"
-    open "$APP"
+    echo "Run ./install.sh to install and launch it."
     exit 0
   fi
 done
@@ -30,4 +33,4 @@ done
 # Последний заход — без явного SDK, чтобы показать настоящую ошибку
 swiftc -parse-as-library MouseInvert.swift -o "$APP/Contents/MacOS/MouseInvert"
 echo "✅ Сборка завершена"
-open "$APP"
+echo "Run ./install.sh to install and launch it."

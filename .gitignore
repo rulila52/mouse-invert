@@ -1,3 +1,4 @@
 build/
 MouseInvert-*.zip
 .release-tmp/
+release-stage.*/
