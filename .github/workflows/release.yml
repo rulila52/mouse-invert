@@ -8,6 +8,10 @@ on:
         required: true
         type: boolean
         default: false
+      prerelease:
+        description: Mark the published release as a test release
+        type: boolean
+        default: true
 
 permissions:
   contents: read
